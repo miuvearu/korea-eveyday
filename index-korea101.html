@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K-Learn: Minimal & Cute Korean Learning</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Mali:wght@400;600&display=swap');
+
+        :root {
+            --primary: #FFB7CE; /* Pastel Pink */
+            --secondary: #BBD6FD; /* Pastel Blue */
+            --accent: #FFEDAF; /* Pastel Yellow */
+            --text-main: #4A4A4A;
+            --text-sub: #8E8E8E;
+            --bg-soft: #FDFBF9; /* Creamy White */
+            --white: #FFFFFF;
+            --success: #A7E4B5;
+            --error: #FFB3B3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-soft);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- Animations --- */
+        .screen {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            padding: 20px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* --- Global Layout --- */
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .center-vh {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 90vh;
+        }
+
+        /* --- UI Components --- */
+        .card-main {
+            background: var(--white);
+            border-radius: 40px;
+            padding: 40px 30px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+            text-align: center;
+        }
+
+        .btn-circle {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 183, 206, 0.4);
+            font-family: inherit;
+        }
+
+        .btn-circle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 183, 206, 0.6);
+        }
+
+        .input-minimal {
+            width: 100%;
+            background: #F7F7F7;
+            border: none;
+            padding: 18px;
+            border-radius: 20px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 1.1rem;
+            outline: none;
+            color: var(--text-main);
+        }
+
+        /* --- Dashboard --- */
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .stack-badge {
+            background: var(--accent);
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .progress-bar-container {
+            background: #F0F0F0;
+            height: 8px;
+            border-radius: 10px;
+            margin: 15px 0 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            width: 0%;
+            transition: width 0.8s ease;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .cat-item {
+            background: var(--white);
+            padding: 25px 15px;
+            border-radius: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .cat-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .cat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        /* --- Lesson & Quiz --- */
+        .vocab-scroll {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 20px 0;
+            max-height: 50vh;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .vocab-mini-card {
+            background: var(--white);
+            padding: 15px 25px;
+            border-radius: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #f9f9f9;
+        }
+
+        .vocab-kr {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .audio-icon-btn {
+            background: #F9F9F9;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .quiz-opt {
+            width: 100%;
+            background: var(--white);
+            border: 2px solid #F0F0F0;
+            padding: 16px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+            text-align: left;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .quiz-opt.correct { background: var(--success); border-color: var(--success); color: white; }
+        .quiz-opt.wrong { background: var(--error); border-color: var(--error); color: white; }
+
+        .expl-box {
+            background: #FFF9E7;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            display: none;
+            border-left: 5px solid var(--accent);
+        }
+
+        .lvl-box {
+            border: 2px solid #F0F0F0;
+            padding: 20px;
+            border-radius: 25px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: left;
+        }
+
+        .lvl-box.selected {
+            background: #F3EBFF;
+            border-color: #D1B3FF;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Screen 1: Age Request -->
+    <div id="screen-age" class="screen active">
+        <div class="container center-vh">
+            <div class="card-main">
+                <div style="font-size: 4rem; margin-bottom: 20px;">🧸</div>
+                <h2 style="margin-bottom: 10px;">Annyeong Haseyo!</h2>
+                <p style="color: var(--text-sub); margin-bottom: 30px;">Let's start learning Korean in a cute way. Tell us your age to begin!</p>
+                <input type="number" id="input-age" class="input-minimal" placeholder="Enter your age">
+                <button class="btn-circle" onclick="nextToLevel()">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 2: Level Selection -->
+    <div id="screen-level" class="screen">
+        <div class="container center-vh">
+            <div class="card-main">
+                <h2 style="margin-bottom: 25px;">What's your level?</h2>
+                
+                <div class="lvl-box" onclick="pickLevel(this, 'Beginner')">
+                    <strong>🌱 Beginner</strong><br><small>I haven't learned anything yet. Start from zero!</small>
+                </div>
+                <div class="lvl-box" onclick="pickLevel(this, 'Intermediate')">
+                    <strong>🌸 Intermediate</strong><br><small>I know some characters and basic words.</small>
+                </div>
+                <div class="lvl-box" onclick="pickLevel(this, 'Advanced')">
+                    <strong>💎 Advanced</strong><br><small>Focus on grammar and sentence building.</small>
+                </div>
+
+                <button class="btn-circle" style="margin-top: 20px;" onclick="showScreen('screen-auth')">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 3: Auth -->
+    <div id="screen-auth" class="screen">
+        <div class="container center-vh">
+            <div class="card-main">
+                <h2 id="auth-title">Welcome Back!</h2>
+                <p id="auth-sub" style="color: var(--text-sub); margin-bottom: 25px;">Sign in to save your learning progress.</p>
+                <input type="email" class="input-minimal" placeholder="Your Email">
+                <input type="password" class="input-minimal" placeholder="Password">
+                <button class="btn-circle" onclick="showScreen('screen-dashboard')">Start Learning</button>
+                <p style="margin-top: 20px; font-size: 0.85rem; color: var(--text-sub);">
+                    <span id="toggle-text">Don't have an account?</span> <a href="javascript:void(0)" onclick="toggleAuth()" style="color: var(--primary); font-weight: 600; text-decoration: none;">Sign Up</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 4: Dashboard -->
+    <div id="screen-dashboard" class="screen">
+        <div class="container">
+            <div class="top-nav">
+                <h2 style="font-family: 'Poppins'; color: var(--primary); font-weight: 600;">K-Learn</h2>
+                <div class="stack-badge">Stack: <span id="stack-val">0</span> ✨</div>
+            </div>
+
+            <div class="progress-bar-container">
+                <div id="prog-fill" class="progress-fill"></div>
+            </div>
+
+            <h3 style="margin-bottom: 20px;">Pick a Daily Lesson</h3>
+            <div class="category-grid">
+                <div class="cat-item" onclick="loadLesson('Food')"><span class="cat-icon">🍜</span>Food</div>
+                <div class="cat-item" onclick="loadLesson('Colors')"><span class="cat-icon">🎨</span>Colors</div>
+                <div class="cat-item" onclick="loadLesson('Routine')"><span class="cat-icon">🌅</span>Routine</div>
+                <div class="cat-item" onclick="loadLesson('Places')"><span class="cat-icon">🏫</span>Places</div>
+                <div class="cat-item" onclick="loadLesson('Feelings')"><span class="cat-icon">😊</span>Feelings</div>
+                <div class="cat-item" onclick="loadLesson('Body')"><span class="cat-icon">🤳</span>Body</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 5: Vocabulary List -->
+    <div id="screen-lesson" class="screen">
+        <div class="container">
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                <button onclick="showScreen('screen-dashboard')" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">←</button>
+                <h2 id="lesson-name">Lesson Name</h2>
+            </div>
+            <p id="lesson-count" style="color: var(--text-sub); margin-bottom: 20px; font-size: 0.9rem;">Review words before starting the quiz.</p>
+
+            <div id="vocab-container" class="vocab-scroll">
+                <!-- Vocabs injected here -->
+            </div>
+
+            <button class="btn-circle" style="width: 100%; margin-top: 20px;" onclick="startCategoryQuiz()">Start Quiz (5 Questions)</button>
+        </div>
+    </div>
+
+    <!-- Screen 6: Category Quiz -->
+    <div id="screen-quiz" class="screen">
+        <div class="container">
+            <div class="card-main" style="text-align: left; padding: 30px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                    <span id="quiz-cat-label" style="color: var(--text-sub); font-size: 0.8rem; background: #f0f0f0; padding: 4px 10px; border-radius: 10px;">Category: -</span>
+                    <span id="quiz-step" style="font-weight: 600; color: var(--secondary);">1/5</span>
+                </div>
+                <h3 id="quiz-q-text">What does this mean?</h3>
+                <div id="quiz-target" style="font-size: 3.5rem; color: var(--primary); text-align: center; margin: 30px 0; font-weight: 600;">-</div>
+                
+                <div id="quiz-options">
+                    <!-- Options injected here -->
+                </div>
+
+                <div id="quiz-expl" class="expl-box"></div>
+                <button id="btn-next-q" class="btn-circle" style="width: 100%; display: none; margin-top: 20px;" onclick="goToNextQ()">Next Question</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStack = 0;
+        let progress = 0;
+        let currentCat = "";
+        let qIndex = 0;
+
+        // --- Database ---
+        const contentData = {
+            "Food": {
+                items: [
+                    { kr: "물", th: "Water" }, { kr: "김치", th: "Kimchi" }, 
+                    { kr: "비빔밥", th: "Bibimbap" }, { kr: "떡볶이", th: "Tteokbokki" }, 
+                    { kr: "라면", th: "Ramyeon" }, { kr: "김밥", th: "Kimbap" }, 
+                    { kr: "치킨", th: "Fried Chicken" }, { kr: "삼겹살", th: "Pork Belly" }
+                ],
+                quiz: [
+                    { q: "물", a: "Water", opts: ["Water", "Milk", "Juice"], ex: "Mul (물) is water. Essential for life!" },
+                    { q: "김치", a: "Kimchi", opts: ["Bibimbap", "Kimchi", "Ramyeon"], ex: "Kimchi (김치) is a traditional fermented vegetable dish." },
+                    { q: "라면", a: "Ramyeon", opts: ["Ramyeon", "Kimbap", "Tteokbokki"], ex: "Ramyeon is Korean-style instant noodles." },
+                    { q: "치킨", a: "Fried Chicken", opts: ["Fried Chicken", "Grilled Meat", "Fish"], ex: "Chikin (치킨) is derived from the English word 'Chicken'." },
+                    { q: "떡볶이", a: "Tteokbokki", opts: ["Tteokbokki", "Kimchi Soup", "Bibimbap"], ex: "Tteokbokki is spicy stir-fried rice cakes." }
+                ]
+            },
+            "Colors": {
+                items: [
+                    { kr: "빨간색", th: "Red" }, { kr: "파란색", th: "Blue" },
+                    { kr: "노란색", th: "Yellow" }, { kr: "초록색", th: "Green" },
+                    { kr: "검정색", th: "Black" }, { kr: "하얀색", th: "White" },
+                    { kr: "보라색", th: "Purple" }, { kr: "분홍색", th: "Pink" }
+                ],
+                quiz: [
+                    { q: "분홍색", a: "Pink", opts: ["Red", "Pink", "Purple"], ex: "Bun-hong-saek means Pink color." },
+                    { q: "빨간색", a: "Red", opts: ["Red", "Orange", "Pink"], ex: "Ppalgan-saek means Red color." },
+                    { q: "파란색", a: "Blue", opts: ["Blue", "Green", "Black"], ex: "Paran-saek means Blue color." },
+                    { q: "노란색", a: "Yellow", opts: ["Yellow", "White", "Grey"], ex: "Noran-saek is Yellow." },
+                    { q: "보라색", a: "Purple", opts: ["Purple", "Blue", "Green"], ex: "Bo-ra-saek is Purple." }
+                ]
+            },
+            "Routine": {
+                items: [
+                    { kr: "자다", th: "Sleep" }, { kr: "일어나다", th: "Wake up" }, 
+                    { kr: "씻다", th: "Wash/Shower" }, { kr: "먹다", th: "Eat" }, 
+                    { kr: "가다", th: "Go" }, { kr: "공부하다", th: "Study" }, 
+                    { kr: "일하다", th: "Work" }, { kr: "쉬다", th: "Rest" }
+                ],
+                quiz: [
+                    { q: "자다", a: "Sleep", opts: ["Eat", "Go", "Sleep"], ex: "Ja-da (자다) means to sleep." },
+                    { q: "일어나다", a: "Wake up", opts: ["Wake up", "Sleep", "Shower"], ex: "Il-eo-na-da means to get up or wake up." },
+                    { q: "먹다", a: "Eat", opts: ["Drink", "Eat", "Study"], ex: "Meok-da is the basic verb for eating." },
+                    { q: "공부하다", a: "Study", opts: ["Work", "Study", "Rest"], ex: "Gong-bu-ha-da means to study." },
+                    { q: "쉬다", a: "Rest", opts: ["Go", "Sleep", "Rest"], ex: "Swi-da means to rest or take a break." }
+                ]
+            },
+            "Places": {
+                items: [
+                    { kr: "병원", th: "Hospital" }, { kr: "학교", th: "School" }, 
+                    { kr: "집", th: "Home" }, { kr: "회사", th: "Office/Company" }, 
+                    { kr: "식당", th: "Restaurant" }, { kr: "공원", th: "Park" }, 
+                    { kr: "시장", th: "Market" }, { kr: "백화점", th: "Department Store" }
+                ],
+                quiz: [
+                    { q: "병원", a: "Hospital", opts: ["School", "Hospital", "Market"], ex: "Byeong-won (병원) means Hospital." },
+                    { q: "공원", a: "Park", opts: ["Park", "Mountain", "Home"], ex: "Gong-won is a public park." },
+                    { q: "학교", a: "School", opts: ["Office", "School", "Mall"], ex: "Hak-gyo is the place for learning." },
+                    { q: "집", a: "Home", opts: ["Home", "Office", "Hospital"], ex: "Jib means house or home." },
+                    { q: "시장", a: "Market", opts: ["Restaurant", "Market", "Mall"], ex: "Si-jang is a traditional market." }
+                ]
+            },
+            "Feelings": {
+                items: [
+                    { kr: "행복하다", th: "Happy" }, { kr: "슬프다", th: "Sad" },
+                    { kr: "배고프다", th: "Hungry" }, { kr: "졸리다", th: "Sleepy" },
+                    { kr: "화나ดา", th: "Angry" }, { kr: "놀라다", th: "Surprised" }
+                ],
+                quiz: [
+                    { q: "행복하다", a: "Happy", opts: ["Hungry", "Happy", "Angry"], ex: "Haeng-bok-ha-da means to be happy." },
+                    { q: "배고프다", a: "Hungry", opts: ["Hungry", "Sleepy", "Sad"], ex: "Bae-go-peu-da means I'm hungry." },
+                    { q: "졸리다", a: "Sleepy", opts: ["Sleepy", "Glad", "Angry"], ex: "Jol-li-da means feeling sleepy." },
+                    { q: "슬프다", a: "Sad", opts: ["Angry", "Sad", "Surprised"], ex: "Seul-peu-da means to be sad." },
+                    { q: "화나다", a: "Angry", opts: ["Hungry", "Surprised", "Angry"], ex: "Hwa-na-da means to be angry." }
+                ]
+            }
+        };
+
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function nextToLevel() {
+            if(document.getElementById('input-age').value) showScreen('screen-level');
+            else alert("Please enter your age 🧸");
+        }
+
+        function pickLevel(el, lvl) {
+            document.querySelectorAll('.lvl-box').forEach(b => b.classList.remove('selected'));
+            el.classList.add('selected');
+        }
+
+        function toggleAuth() {
+            const title = document.getElementById('auth-title');
+            const toggle = document.getElementById('toggle-text');
+            if(title.innerText.includes("Welcome")) {
+                title.innerText = "Join Our Family!";
+                toggle.innerText = "Already have an account?";
+            } else {
+                title.innerText = "Welcome Back!";
+                toggle.innerText = "Don't have an account?";
+            }
+        }
+
+        function loadLesson(cat) {
+            currentCat = cat;
+            const data = contentData[cat] || { items: [] };
+            document.getElementById('lesson-name').innerText = "Lesson: " + cat;
+            document.getElementById('lesson-count').innerText = `${data.items.length} words to learn today`;
+            
+            const container = document.getElementById('vocab-container');
+            container.innerHTML = "";
+
+            data.items.forEach(item => {
+                const div = document.createElement('div');
+                div.className = "vocab-mini-card";
+                div.innerHTML = `
+                    <div><span class="vocab-kr">${item.kr}</span><br><small>${item.th}</small></div>
+                    <button class="audio-icon-btn" onclick="playKo('${item.kr}')">🔊</button>
+                `;
+                container.appendChild(div);
+            });
+            showScreen('screen-lesson');
+        }
+
+        function playKo(text) {
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'ko-KR';
+            window.speechSynthesis.speak(msg);
+        }
+
+        function startCategoryQuiz() {
+            if(!contentData[currentCat] || !contentData[currentCat].quiz) {
+                alert("This category quiz is coming soon! Try Food, Colors, Routine, or Places.");
+                return;
+            }
+            qIndex = 0;
+            document.getElementById('quiz-cat-label').innerText = "Category: " + currentCat;
+            showScreen('screen-quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qData = contentData[currentCat].quiz[qIndex];
+            document.getElementById('quiz-step').innerText = `${qIndex + 1}/5`;
+            document.getElementById('quiz-target').innerText = qData.q;
+            document.getElementById('quiz-expl').style.display = "none";
+            document.getElementById('btn-next-q').style.display = "none";
+
+            const optDiv = document.getElementById('quiz-options');
+            optDiv.innerHTML = "";
+            qData.opts.forEach(o => {
+                const btn = document.createElement('button');
+                btn.className = "quiz-opt";
+                btn.innerText = o;
+                btn.onclick = () => checkAns(btn, o, qData.a, qData.ex);
+                optDiv.appendChild(btn);
+            });
+        }
+
+        function checkAns(btn, sel, correct, ex) {
+            const allOpts = document.querySelectorAll('.quiz-opt');
+            allOpts.forEach(o => o.style.pointerEvents = "none");
+
+            if(sel === correct) {
+                btn.classList.add('correct');
+                setTimeout(goToNextQ, 800);
+            } else {
+                btn.classList.add('wrong');
+                const expl = document.getElementById('quiz-expl');
+                expl.innerHTML = `<strong>Close!</strong><br>${ex}`;
+                expl.style.display = "block";
+                document.getElementById('btn-next-q').style.display = "block";
+            }
+        }
+
+        function goToNextQ() {
+            qIndex++;
+            if(qIndex < 5) {
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            currentStack++;
+            progress = Math.min(100, progress + 15);
+            document.getElementById('stack-val').innerText = currentStack;
+            document.getElementById('prog-fill').style.width = progress + "%";
+            alert("Congratulations! You've finished the " + currentCat + " quiz. You earned 1 Stack! ✨");
+            showScreen('screen-dashboard');
+        }
+    </script>
+</body>
+</html>
